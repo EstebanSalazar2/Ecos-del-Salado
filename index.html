@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecos del Salado — Memoria, Identidad y Resistencia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,400&family=DM+Mono:wght@300;400&family=Instrument+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== VARIABLES ===== */
+        :root {
+            --red:    #8B261A;
+            --red-lt: #C0392B;
+            --ochre:  #B5813C;
+            --straw:  #D4A95A;
+            --bone:   #F2EDE4;
+            --sand:   #C8BDA8;
+            --char:   #1A1714;
+            --dark:   #231F1C;
+            --mid:    #3A3530;
+            --gray:   #7A7268;
+            --green:  #2D4A2F;
+        }
+
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Instrument Sans', sans-serif;
+            background-color: var(--char);
+            color: var(--bone);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom cursor */
+        .cursor {
+            position: fixed; width: 10px; height: 10px;
+            background: var(--ochre); border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s, width 0.3s, height 0.3s;
+            mix-blend-mode: difference;
+        }
+        .cursor-ring {
+            position: fixed; width: 36px; height: 36px;
+            border: 1px solid var(--ochre); border-radius: 50%;
+            pointer-events: none; z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: transform 0.18s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
+            opacity: 0.5;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        #progress-bar {
+            position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+            background: linear-gradient(90deg, var(--red), var(--ochre));
+            z-index: 1000; transition: width 0.15s linear;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+            padding: 1.5rem 3rem;
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(to bottom, rgba(26,23,20,0.95) 0%, transparent 100%);
+            pointer-events: none;
+        }
+        .nav-logo {
+            font-family: 'DM Mono', monospace; font-size: 0.7rem;
+            letter-spacing: 3px; color: var(--ochre); text-transform: uppercase;
+        }
+        .nav-chapters {
+            display: flex; gap: 2.5rem;
+            list-style: none;
+        }
+        .nav-chapters a {
+            font-family: 'DM Mono', monospace; font-size: 0.62rem;
+            letter-spacing: 2px; color: var(--sand); text-decoration: none;
+            text-transform: uppercase; opacity: 0.6;
+            transition: opacity 0.3s, color 0.3s; pointer-events: all;
+        }
+        .nav-chapters a:hover, .nav-chapters a.active { opacity: 1; color: var(--straw); }
+
+        /* ===== GRAIN OVERLAY ===== */
+        .grain {
+            position: fixed; inset: 0; z-index: 800; pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ===== SECTIONS ===== */
+        section { position: relative; }
+
+        /* ===== HERO ===== */
+        #hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center;
+            background: radial-gradient(ellipse 80% 60% at 50% 40%, #2c2219 0%, var(--char) 70%);
+            overflow: hidden; padding: 10vh 5%;
+        }
+        .hero-date {
+            font-family: 'DM Mono', monospace; font-size: 0.72rem;
+            letter-spacing: 4px; color: var(--ochre); text-transform: uppercase;
+            margin-bottom: 2rem; opacity: 0;
+            animation: fadeUp 1s 0.3s forwards;
+        }
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(4.5rem, 14vw, 11rem);
+            font-weight: 700; line-height: 0.85;
+            letter-spacing: -3px; color: var(--bone);
+            opacity: 0; animation: fadeUp 1.2s 0.6s forwards;
+        }
+        .hero-title em {
+            font-style: italic; color: var(--straw); display: block;
+        }
+        .hero-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            font-weight: 300; font-style: italic;
+            color: var(--sand); margin-top: 2rem; max-width: 600px;
+            opacity: 0; animation: fadeUp 1.2s 1s forwards;
+        }
+        .hero-line {
+            width: 60px; height: 1px; background: var(--ochre);
+            margin: 2.5rem auto; opacity: 0;
+            animation: fadeUp 1s 1.3s forwards;
+        }
+        .hero-scroll {
+            font-family: 'DM Mono', monospace; font-size: 0.65rem;
+            letter-spacing: 3px; color: var(--gray); text-transform: uppercase;
+            display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+            opacity: 0; animation: fadeUp 1s 1.6s forwards;
+        }
+        .hero-scroll-arrow {
+            width: 1px; height: 50px; background: linear-gradient(to bottom, var(--ochre), transparent);
+            animation: scrollPulse 2s 2s infinite;
+        }
+
+        /* ===== CHAPTER INTRO (LARGE PULL QUOTES) ===== */
+        .chapter-intro {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 15vh 8%;
+        }
+        .chapter-intro-inner { max-width: 900px; }
+
+        .chapter-label {
+            font-family: 'DM Mono', monospace; font-size: 0.68rem;
+            letter-spacing: 4px; text-transform: uppercase; margin-bottom: 1.5rem;
+            display: flex; align-items: center; gap: 1rem;
+        }
+        .chapter-label::before {
+            content: ''; display: block;
+            width: 40px; height: 1px; background: currentColor;
+        }
+
+        .chapter-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.8rem, 7vw, 5.5rem);
+            font-weight: 600; line-height: 0.92;
+            letter-spacing: -1px; margin-bottom: 2.5rem;
+        }
+
+        .chapter-body {
+            font-size: clamp(1rem, 1.5vw, 1.15rem);
+            font-weight: 300; line-height: 1.85; color: var(--sand);
+            max-width: 620px;
+        }
+        .chapter-body p + p { margin-top: 1.4rem; }
+        .chapter-body strong { color: var(--bone); font-weight: 600; }
+        .chapter-body em { color: var(--straw); font-style: italic; }
+
+        /* ===== DIVIDER ===== */
+        .divider {
+            width: 100%; display: flex; align-items: center;
+            justify-content: center; gap: 2rem;
+            padding: 3rem 0;
+        }
+        .divider-line { flex: 1; max-width: 120px; height: 1px; background: var(--mid); }
+        .divider-glyph {
+            font-family: 'DM Mono', monospace; font-size: 0.6rem;
+            letter-spacing: 3px; color: var(--gray); text-transform: uppercase;
+        }
+
+        /* ===== TESTIMONY BLOCKS ===== */
+        .testimony-section {
+            padding: 10vh 8%;
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 6rem; align-items: center;
+        }
+        .testimony-section.reverse { direction: rtl; }
+        .testimony-section.reverse > * { direction: ltr; }
+
+        .testimony-quote {
+            border-left: 3px solid var(--red);
+            padding: 2rem 2.5rem;
+            background: rgba(139,38,26,0.06);
+        }
+        .testimony-quote blockquote {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.2rem, 2vw, 1.6rem);
+            font-weight: 300; font-style: italic;
+            line-height: 1.6; color: var(--bone);
+        }
+        .testimony-quote blockquote::before {
+            content: '\201C'; font-size: 4rem; color: var(--red);
+            line-height: 0; vertical-align: -1.5rem; margin-right: 0.2rem;
+            display: inline; font-style: normal;
+        }
+        .testimony-source {
+            font-family: 'DM Mono', monospace; font-size: 0.65rem;
+            letter-spacing: 2px; color: var(--gray); text-transform: uppercase;
+            margin-top: 1.5rem;
+        }
+        .testimony-context {
+            font-size: 1rem; line-height: 1.8; color: var(--sand); font-weight: 300;
+        }
+        .testimony-context p + p { margin-top: 1.2rem; }
+        .testimony-context strong { color: var(--bone); }
+
+        /* ===== STAT BANDS ===== */
+        .stat-band {
+            width: 100%; background: var(--dark);
+            padding: 8vh 8%;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 4rem; text-align: center; border-top: 1px solid var(--mid);
+            border-bottom: 1px solid var(--mid);
+        }
+        .stat-item {}
+        .stat-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3.5rem, 8vw, 6rem);
+            font-weight: 700; line-height: 1;
+            color: var(--straw); display: block;
+        }
+        .stat-label {
+            font-family: 'DM Mono', monospace; font-size: 0.65rem;
+            letter-spacing: 2px; color: var(--gray); text-transform: uppercase;
+            margin-top: 0.8rem; display: block; line-height: 1.6;
+        }
+
+        /* ===== FULL BLEED IMAGERY SECTION ===== */
+        .full-text-section {
+            min-height: 80vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 12vh 8%;
+            position: relative; overflow: hidden;
+        }
+        .full-text-section .bg-word {
+            position: absolute;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28vw; font-weight: 700;
+            line-height: 1; color: rgba(255,255,255,0.025);
+            pointer-events: none; z-index: 0; white-space: nowrap;
+            letter-spacing: -5px;
+        }
+        .full-text-inner { z-index: 1; max-width: 750px; }
+
+        /* ===== MUSIC WAVEFORM ===== */
+        .waveform-container {
+            width: 100%; padding: 4rem 0 2rem;
+            display: flex; align-items: center; gap: 3px; height: 80px;
+            justify-content: center;
+        }
+        .wave-bar {
+            width: 3px; background: var(--red);
+            border-radius: 2px; animation: wave 0.8s ease-in-out infinite;
+        }
+
+        /* ===== TIMELINE ===== */
+        .timeline-section { padding: 12vh 8%; }
+        .timeline-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 600; margin-bottom: 5rem;
+            letter-spacing: -1px;
+        }
+        .timeline {
+            position: relative; padding-left: 3rem;
+            border-left: 1px solid var(--mid);
+        }
+        .timeline-item {
+            position: relative; padding: 0 0 4rem 3rem;
+            opacity: 0; transform: translateX(-20px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+        }
+        .timeline-item.visible { opacity: 1; transform: translateX(0); }
+        .timeline-dot {
+            position: absolute; left: -3.4rem; top: 0.4rem;
+            width: 10px; height: 10px;
+            background: var(--ochre); border-radius: 50%;
+            border: 2px solid var(--char);
+            box-shadow: 0 0 0 3px var(--mid);
+        }
+        .timeline-date {
+            font-family: 'DM Mono', monospace; font-size: 0.68rem;
+            letter-spacing: 3px; color: var(--ochre); text-transform: uppercase;
+            margin-bottom: 0.8rem;
+        }
+        .timeline-event {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem; font-weight: 600; margin-bottom: 0.8rem; color: var(--bone);
+        }
+        .timeline-desc {
+            font-size: 0.95rem; color: var(--sand); line-height: 1.8; font-weight: 300;
+            max-width: 550px;
+        }
+        .timeline-item.red .timeline-dot { background: var(--red); }
+        .timeline-item.red .timeline-date { color: var(--red-lt); }
+
+        /* ===== VOICES GRID ===== */
+        .voices-section { padding: 12vh 8%; }
+        .voices-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 600; margin-bottom: 4rem; letter-spacing: -1px;
+        }
+        .voices-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+        }
+        .voice-card {
+            background: var(--dark); padding: 2.5rem 2rem;
+            border-top: 2px solid transparent;
+            transition: border-color 0.4s, background 0.4s;
+            opacity: 0; transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out, border-color 0.4s, background 0.4s;
+        }
+        .voice-card.visible { opacity: 1; transform: translateY(0); }
+        .voice-card:hover { border-top-color: var(--ochre); background: #2a2520; }
+        .voice-card-icon {
+            font-size: 1.8rem; margin-bottom: 1.2rem; display: block;
+        }
+        .voice-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem; font-weight: 600; margin-bottom: 0.8rem;
+            color: var(--bone);
+        }
+        .voice-card p { font-size: 0.9rem; color: var(--sand); line-height: 1.75; font-weight: 300; }
+
+        /* ===== RETORNO / HOPE SECTION ===== */
+        #retorno {
+            background: var(--bone); color: var(--char);
+            padding: 12vh 8%;
+        }
+        #retorno .chapter-label { color: var(--ochre); }
+        #retorno .chapter-heading { color: var(--char); }
+        #retorno .chapter-body { color: var(--mid); }
+        #retorno .chapter-body strong { color: var(--char); }
+        #retorno .chapter-body em { color: var(--red); }
+
+        /* ===== CLOSING ===== */
+        #cierre {
+            background: var(--char);
+            min-height: 70vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; padding: 12vh 8%;
+        }
+        .cierre-inner { max-width: 700px; }
+        .cierre-inner p {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+            font-weight: 300; font-style: italic; line-height: 1.5;
+            color: var(--bone);
+        }
+        .cierre-inner strong {
+            font-weight: 600; font-style: normal; color: var(--straw);
+        }
+        .cierre-divider {
+            width: 1px; height: 80px;
+            background: linear-gradient(to bottom, transparent, var(--ochre), transparent);
+            margin: 3rem auto;
+        }
+        .cierre-meta {
+            font-family: 'DM Mono', monospace; font-size: 0.65rem;
+            letter-spacing: 3px; color: var(--gray); text-transform: uppercase;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: #0f0d0b; padding: 4rem 8%;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+            align-items: end;
+        }
+        .footer-left p {
+            font-family: 'DM Mono', monospace; font-size: 0.65rem;
+            letter-spacing: 2px; color: var(--gray); text-transform: uppercase;
+            line-height: 1.9;
+        }
+        .footer-left p + p { margin-top: 0.5rem; }
+        .footer-right {
+            text-align: right;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem; font-style: italic; color: var(--sand); line-height: 1.6;
+        }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal {
+            opacity: 0; transform: translateY(25px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ===== ANIMATED BACKGROUND GRADIENT ===== */
+        .gradient-section {
+            background: linear-gradient(
+                135deg,
+                #2c251d 0%, #1a1714 30%,
+                #261010 60%, #1a1714 100%
+            );
+        }
+        .green-section {
+            background: linear-gradient(135deg, #1a2b1c 0%, #1a1714 50%, #1a2b1c 100%);
+        }
+
+        /* ===== KEYFRAMES ===== */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.4; transform: scaleY(1); }
+            50% { opacity: 1; transform: scaleY(1.15); }
+        }
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            nav { padding: 1.2rem 1.5rem; }
+            .nav-chapters { display: none; }
+            .testimony-section { grid-template-columns: 1fr; gap: 2.5rem; }
+            .testimony-section.reverse { direction: ltr; }
+            .stat-band { grid-template-columns: 1fr; gap: 2.5rem; }
+            .voices-grid { grid-template-columns: 1fr; }
+            footer { grid-template-columns: 1fr; gap: 2rem; }
+            .footer-right { text-align: left; }
+        }
+        @media (max-width: 600px) {
+            .testimony-quote { padding: 1.5rem; }
+            .timeline-section { padding: 8vh 5%; }
+            .timeline { padding-left: 1.5rem; }
+            .timeline-item { padding-left: 2rem; }
+            .timeline-dot { left: -2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- Grain overlay -->
+    <div class="grain"></div>
+
+    <!-- Progress bar -->
+    <div id="progress-bar"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <span class="nav-logo">Memoria · El Salado</span>
+        <ul class="nav-chapters">
+            <li><a href="#antes">I. El Antes</a></li>
+            <li><a href="#durante">II. El Horror</a></li>
+            <li><a href="#despues">III. El Exilio</a></li>
+            <li><a href="#retorno">IV. El Retorno</a></li>
+            <li><a href="#cierre">Epílogo</a></li>
+        </ul>
+    </nav>
+
+    <!-- ==================== HERO ==================== -->
+    <section id="hero">
+        <div class="hero-date">Colombia · Febrero 2000</div>
+        <h1 class="hero-title">
+            El<br><em>Salado</em>
+        </h1>
+        <p class="hero-subtitle">Donde la música fue herida, pero nunca silenciada.</p>
+        <div class="hero-line"></div>
+        <div class="hero-scroll">
+            Desplázate
+            <div class="hero-scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- ==================== I. ANTES ==================== -->
+    <section id="antes" class="chapter-intro gradient-section">
+        <div class="chapter-intro-inner reveal">
+            <div class="chapter-label" style="color: var(--straw);">
+                Capítulo I
+            </div>
+            <h2 class="chapter-heading">La Despensa<br>del Caribe</h2>
+            <div class="chapter-body">
+                <p>
+                    Antes de la tragedia, El Salado no era un pueblo más del mapa. Enclavado en los
+                    <strong>Montes de María</strong>, era conocido como la capital tabacalera de la Costa Caribe
+                    colombiana — el corregimiento más próspero de El Carmen de Bolívar.
+                </p>
+                <p>
+                    Sus tierras fértiles producían tabaco, ahuyama, ajonjolí, maíz y ñame.
+                    Tenía acueducto propio, energía eléctrica, un centro de salud equipado, colegio de
+                    bachillerato y más de 33 comercios activos. Con cerca de <strong>7.000 habitantes</strong>,
+                    sus gentes soñaban con convertirse en municipio.
+                </p>
+                <p>
+                    Pero lo que verdaderamente hacía latir al Salado era su cultura.
+                    El sonido del <em>pito atravesao</em> recorría sus calles, las corralejas convocaban a la
+                    región entera, y la solidaridad comunitaria era tan sólida que los habitantes
+                    raramente necesitaban al Estado para resolver sus necesidades.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimony block 1 -->
+    <div class="testimony-section">
+        <div class="testimony-quote reveal">
+            <blockquote>
+                Este era un pueblo que tenía… aquí había plata, éste era el pueblo que surtía a El Carmen de Bolívar. Aquí alisaban tabaco, aquí sembraban ajonjolí, aquí la gente tenía plata…
+            </blockquote>
+            <div class="testimony-source">— Sobreviviente, Testimonio #18 · Hombres Adultos Retornados</div>
+        </div>
+        <div class="testimony-context reveal">
+            <p>La comunidad de El Salado había construido, con décadas de trabajo campesino, un tejido
+            económico y social propio. Su organización comunitaria —en especial la Junta de Acción
+            Comunal— suplía los vacíos del Estado con autonomía y dignidad.</p>
+            <p>Las compañías tabacaleras empleaban a las mujeres en sus bodegas. Los hombres 
+            cultivaban. Los jóvenes estudiaban. Era un pueblo que se bastaba a sí mismo.</p>
+        </div>
+    </div>
+
+    <!-- Stat Band -->
+    <div class="stat-band reveal">
+        <div class="stat-item">
+            <span class="stat-number">7.000</span>
+            <span class="stat-label">Habitantes antes<br>de la masacre</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">1812</span>
+            <span class="stat-label">Año de fundación<br>del corregimiento</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">33</span>
+            <span class="stat-label">Negocios activos:<br>tiendas, almacenes, farmacias</span>
+        </div>
+    </div>
+
+    <!-- ==================== II. DURANTE ==================== -->
+    <section id="durante" class="chapter-intro" style="background: linear-gradient(135deg, #1f1210 0%, var(--char) 100%);">
+        <div class="chapter-intro-inner reveal">
+            <div class="chapter-label" style="color: var(--red-lt);">
+                Capítulo II
+            </div>
+            <h2 class="chapter-heading" style="color: var(--bone);">El Teatro<br>del Horror</h2>
+            <div class="chapter-body">
+                <p>
+                    Entre el <strong>16 y el 21 de febrero de 2000</strong>, 450 paramilitares del Bloque Norte
+                    de las Autodefensas Unidas de Colombia (AUC) cercaron el corregimiento por cuatro vías
+                    simultáneas. La operación fue planeada en la finca El Avión, bajo el mando de
+                    Salvatore Mancuso y Rodrigo Tovar Pupo, alias "Jorge 40".
+                </p>
+                <p>
+                    Lo que ocurrió en el parque principal el 18 de febrero no fue solo una masacre:
+                    fue una <em>puesta en escena del terror</em>. Los paramilitares separaron a hombres, mujeres
+                    y niños. Torturas, degollamientos, estrangulamiento con cuerdas. Y mientras tanto,
+                    tomaron los instrumentos musicales de la Casa de la Cultura.
+                </p>
+                <p>
+                    <strong>60 personas fueron asesinadas.</strong> 52 hombres, 8 mujeres, entre ellos
+                    tres menores de edad. La niña Helen Margarita Arrieta tenía 7 años.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Waveform divider -->
+    <div style="background: var(--char); padding: 0 8%;">
+        <div class="divider reveal">
+            <div class="divider-line"></div>
+            <span class="divider-glyph">La música como arma</span>
+            <div class="divider-line"></div>
+        </div>
+        <div class="waveform-container reveal" id="waveform"></div>
+        <p style="text-align:center; font-family: 'Cormorant Garamond', serif; font-style:italic; font-size:1rem; color: var(--gray); padding-bottom: 4rem;" class="reveal">
+            "Cuando eso mataban, ellos tocaban, eso era una fiesta para ellos."
+            <br><small style="font-family: 'DM Mono', monospace; font-size:0.6rem; letter-spacing:2px; text-transform:uppercase;">— Testimonio #2 · Dos Mujeres Sobrevivientes</small>
+        </p>
+    </div>
+
+    <!-- Testimony block 2 — horror -->
+    <div class="testimony-section reverse" style="background: linear-gradient(to right, var(--char), #1f1210);">
+        <div class="testimony-quote reveal" style="border-left-color: var(--red); background: rgba(139,38,26,0.1);">
+            <blockquote>
+                "El número 30. Fue al señor Ermides Cohen que le cayó ese número 30… A ese señor lo mataron a peso y cuchillo, rajándolo, cortándolo, torturándolo… cuando ya él clamaba 'ay madre mía, madre mía'…"
+            </blockquote>
+            <div class="testimony-source">— Testimonio #4 · Hombre Adulto Mayor</div>
+        </div>
+        <div class="testimony-context reveal">
+            <p>Los paramilitares implementaron una modalidad de terror aleatorio: <strong>sorteos de muerte</strong>.
+            Los hombres eran forzados a numerarse; quien recibía el número designado era ejecutado
+            públicamente ante todos los demás.</p>
+            <p>También operaron los "caratapadas" —desertores de la guerrilla o vecinos con rencores
+            personales— que señalaban víctimas específicas. La información de los delatores, muchas
+            veces basada en suposiciones o venganzas, se convirtió en sentencia de muerte.</p>
+            <p>No hubo lista certera. Nadie estaba a salvo. Ese era el mensaje.</p>
+        </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-section">
+        <h2 class="timeline-title reveal">La Ruta de la Muerte<br><em style="color:var(--ochre); font-style:italic;">16 — 21 de Febrero, 2000</em></h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">16 de febrero · Día 1</div>
+                <div class="timeline-event">Los primeros asesinatos</div>
+                <div class="timeline-desc">Los paramilitares instalan retenes en las vías. La promotora de salud María Cabrera y su esposo logran escapar e informar. 24 personas son asesinadas en Ovejas, El Carmen de Bolívar y Córdoba. Los habitantes huyen a los montes.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">17 de febrero · Día 2</div>
+                <div class="timeline-event">El avión fantasma</div>
+                <div class="timeline-desc">Un avión fantasma sobrevuela El Salado durante la noche. Algunos habitantes que habían regresado del monte son testigos. Los paramilitares continúan su avance. La guerrilla de las FARC ataca al grupo de "Amaury".</div>
+            </div>
+            <div class="timeline-item red">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">18 de febrero · Día 3</div>
+                <div class="timeline-event">La "Fiesta de Sangre"</div>
+                <div class="timeline-desc">Los paramilitares toman el casco urbano. Concentran a toda la población en la cancha de microfútbol. Comienzan las torturas y ejecuciones públicas. Sacan los instrumentos de la Casa de la Cultura y tocan mientras matan. 28 personas son asesinadas ese día.</div>
+            </div>
+            <div class="timeline-item red">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">19 de febrero · Día 4</div>
+                <div class="timeline-event">La Infantería de Marina llega tarde</div>
+                <div class="timeline-desc">A las 6:00 pm llega la Compañía Orca de la Infantería de Marina — tres días después de iniciada la masacre. Los paramilitares les anuncian que "se van y que los militares vienen en camino". El capitán Pita Vásquez no da la orden de combatir.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">20 — 21 de febrero · Días 5-6</div>
+                <div class="timeline-event">Las últimas víctimas</div>
+                <div class="timeline-desc">Con la Infantería presente, los paramilitares asesinan a cinco personas más. La niña Helen Margarita Arrieta (7 años) es hallada sin vida en los montes. Las últimas víctimas son asesinadas el 21 de febrero en la vereda El Balguero.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat Band 2 -->
+    <div class="stat-band reveal">
+        <div class="stat-item">
+            <span class="stat-number" style="color: var(--red-lt);">60</span>
+            <span class="stat-label">Víctimas fatales<br>confirmadas</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" style="color: var(--red-lt);">450</span>
+            <span class="stat-label">Paramilitares<br>en la operación</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number" style="color: var(--red-lt);">5</span>
+            <span class="stat-label">Días de asedio<br>sin intervención efectiva</span>
+        </div>
+    </div>
+
+    <!-- ==================== III. DESPUÉS ==================== -->
+    <section id="despues" class="chapter-intro" style="background: #2a2a2a;">
+        <div class="chapter-intro-inner reveal">
+            <div class="chapter-label" style="color: var(--ash, #999);">
+                Capítulo III
+            </div>
+            <h2 class="chapter-heading">Pueblo<br>Fantasma</h2>
+            <div class="chapter-body">
+                <p>
+                    Tras la masacre, <strong>4.000 personas abandonaron El Salado.</strong>
+                    El corregimiento quedó en silencio absoluto. Las calles fueron devoradas por la maleza.
+                    Las casas, antes llenas de vida y música, se convirtieron en ruinas cubiertas de aromos
+                    tan altos que la iglesia y la cancha desaparecieron de la vista.
+                </p>
+                <p>
+                    En Sincelejo, Cartagena y Barranquilla, los dueños de tierras fértiles
+                    pasaron a dormir sobre cartones y vender comida en la calle.
+                    La monetización total de la vida urbana aplastó a campesinos que nunca habían
+                    dependido del dinero para subsistir. <em>Todo costaba. Nada alcanzaba.</em>
+                </p>
+                <p>
+                    Y la persecución no cesó. Tres meses después, los paramilitares asesinaron
+                    a desplazados que se habían refugiado en El Carmen de Bolívar.
+                    El terror seguía activo, fuera del pueblo, fuera del mapa.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Full bleed quote -->
+    <div class="full-text-section" style="background: #1a1a1a;">
+        <div class="bg-word">SILENCIO</div>
+        <div class="full-text-inner reveal" style="text-align: center;">
+            <blockquote style="font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 3rem); font-style: italic; color: var(--bone); line-height: 1.4; max-width: 700px; margin: 0 auto;">
+                "Cuando comenzamos a limpiar el pueblo… la iglesia no se veía y la cancha tampoco… yo lloraba. Yo dije: este no es mi pueblo, estoy metida dentro de una selva."
+            </blockquote>
+            <p style="font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 3px; color: var(--gray); text-transform: uppercase; margin-top: 2rem;">
+                — Sobreviviente, Testimonio #21 · Mujer Adulta · 2001
+            </p>
+        </div>
+    </div>
+
+    <!-- Voices Grid -->
+    <div class="voices-section" style="background: var(--dark);">
+        <h2 class="voices-title reveal">Las voces que sobrevivieron</h2>
+        <div class="voices-grid">
+            <div class="voice-card reveal">
+                <span class="voice-card-icon">🌿</span>
+                <h3>Los retornados</h3>
+                <p>Quienes volvieron en 2002 encontraron un pueblo irreconocible. Los hombres lloraron al ver las ahuyamas creciendo en las calles — el pueblo que los Méndez habían prometido "dejar para sembrar ahuyama".</p>
+            </div>
+            <div class="voice-card reveal" style="transition-delay: 0.15s;">
+                <span class="voice-card-icon">🏙️</span>
+                <h3>Los desplazados urbanos</h3>
+                <p>Muchos nunca volvieron. Se rehízo una identidad nueva en la ciudad, marcada por la vergüenza de la pobreza repentina y el duelo de una prosperidad arrebatada.</p>
+            </div>
+            <div class="voice-card reveal" style="transition-delay: 0.3s;">
+                <span class="voice-card-icon">👧</span>
+                <h3>Los niños</h3>
+                <p>Niños que oían un helicóptero y corrían a esconderse bajo las camas. Que confundían a los soldados con los paramilitares porque vestían igual. Que no podían oir un grito sin revivir el espanto.</p>
+            </div>
+            <div class="voice-card reveal" style="transition-delay: 0.45s;">
+                <span class="voice-card-icon">👩</span>
+                <h3>Las mujeres</h3>
+                <p>Ellas sostuvieron las familias en el exilio, trabajando como empleadas domésticas o vendedoras callejeras. Al retornar, fundaron las "Mujeres Unidas de El Salado", semilla de la reconstrucción.</p>
+            </div>
+            <div class="voice-card reveal" style="transition-delay: 0.6s;">
+                <span class="voice-card-icon">🎨</span>
+                <h3>El artista de los dragones</h3>
+                <p>Un joven sobreviviente de 16 años pintó dragones en las fachadas del parque principal — la cancha del horror. Para él, el dragón simbolizaba la inmortalidad y el deseo de cambiar la historia.</p>
+            </div>
+            <div class="voice-card reveal" style="transition-delay: 0.75s;">
+                <span class="voice-card-icon">⚖️</span>
+                <h3>Las víctimas ante la justicia</h3>
+                <p>Sólo 15 de los 450 paramilitares fueron condenados. Ninguno de los principales autores intelectuales pagó su condena completa. Las víctimas siguen esperando una reparación integral.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== IV. RETORNO ==================== -->
+    <section id="retorno">
+        <div class="chapter-intro-inner" style="max-width: 900px; margin: 0 auto;">
+            <div class="chapter-label reveal">
+                Capítulo IV
+            </div>
+            <h2 class="chapter-heading reveal">Reconstruir<br>sobre Cenizas</h2>
+            <div class="chapter-body reveal">
+                <p>
+                    El <strong>18 de febrero de 2002</strong> — exactamente dos años después de los hechos centrales
+                    de la masacre — cerca de 300 personas regresaron. No como una concesión del Estado,
+                    sino a pesar de su oposición: la Infantería de Marina, la Gobernación de Bolívar
+                    y la Alcaldía alegaron que "no había condiciones de seguridad".
+                </p>
+                <p>
+                    Los retornados llegaron a un pueblo irreconocible. Trabajaron durante semanas
+                    desmalezando calles, limpiando la cancha, resucitando cada esquina.
+                    La fecha no fue elegida al azar: resignificar la tragedia era el primer
+                    acto de <em>resistencia</em>.
+                </p>
+                <p>
+                    Hoy, El Salado es lugar de peregrinación para la memoria histórica de Colombia.
+                    Se han levantado murales, un Monumento a las Víctimas, un cineclub itinerante.
+                    Las Mujeres Unidas de El Salado recuperaron las fiestas patronales. Los jóvenes
+                    volvieron a tocar el <em>pito atravesao</em>.
+                </p>
+                <p>
+                    <strong>Pero las cicatrices permanecen.</strong> La verdadera reparación — justicia plena,
+                    seguridad garantizada, acceso a tierra — sigue siendo una promesa incompleta.
+                    La comunidad eligió que el olvido no era una opción. Transformaron el dolor
+                    en pedagogía, en arte, en identidad.
+                </p>
+            </div>
+
+            <!-- Retorno stats -->
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-top: 4rem;" class="reveal">
+                <div style="border-top: 2px solid var(--ochre); padding-top: 1.5rem;">
+                    <span style="font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 700; color: var(--ochre);">730</span>
+                    <p style="font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; margin-top: 0.5rem;">Personas que han retornado<br>de las 4.000 que huyeron</p>
+                </div>
+                <div style="border-top: 2px solid var(--red); padding-top: 1.5rem;">
+                    <span style="font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 700; color: var(--red);">15</span>
+                    <p style="font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; margin-top: 0.5rem;">De 450 paramilitares<br>fueron condenados</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CIERRE ==================== -->
+    <section id="cierre">
+        <div class="cierre-inner reveal">
+            <p>
+                "Esa guerra no era nuestra."
+            </p>
+            <div class="cierre-divider"></div>
+            <p style="font-size: clamp(1rem, 2vw, 1.3rem); color: var(--sand);">
+                El Salado no es sólo una masacre.<br>
+                Es la historia de un pueblo que se negó a desaparecer,<br>
+                que convirtió el terror en <strong>memoria viva</strong><br>
+                y la ceniza en semilla.
+            </p>
+            <div class="cierre-divider"></div>
+            <p class="cierre-meta">Grupo de Memoria Histórica · CNRR · Colombia</p>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        <div class="footer-left">
+            <p>Fuente primaria: "La Masacre de El Salado: Esa Guerra No Era Nuestra"</p>
+            <p>Grupo de Memoria Histórica · Comisión Nacional de Reparación y Reconciliación</p>
+            <p>Colombia · 2009 — 2026</p>
+            <p style="margin-top: 1.2rem; color: #555;">Narrativa digital · Archivo de Memoria</p>
+        </div>
+        <div class="footer-right">
+            "Al principio no fue la palabra,<br>al principio fue el silencio."<br>
+            <small style="font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; display: block; margin-top: 1rem;">Informe de Memoria Histórica, 2009</small>
+        </div>
+    </footer>
+
+    <script>
+    // ===== CURSOR =====
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    });
+
+    function animRing() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+        requestAnimationFrame(animRing);
+    }
+    animRing();
+
+    // ===== PROGRESS BAR =====
+    const bar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.width = (scrollTop / docHeight * 100) + '%';
+    });
+
+    // ===== NAV ACTIVE STATE =====
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-chapters a');
+
+    const navObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(l => l.classList.remove('active'));
+                const active = document.querySelector(`.nav-chapters a[href="#${entry.target.id}"]`);
+                if (active) active.classList.add('active');
+            }
+        });
+    }, { threshold: 0.4 });
+
+    sections.forEach(s => navObserver.observe(s));
+
+    // ===== SCROLL REVEAL =====
+    const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+
+    document.querySelectorAll('.reveal, .timeline-item, .voice-card').forEach(el => {
+        revealObserver.observe(el);
+    });
+
+    // Staggered delays for timeline
+    document.querySelectorAll('.timeline-item').forEach((item, i) => {
+        item.style.transitionDelay = `${i * 0.12}s`;
+    });
+
+    // ===== WAVEFORM GENERATOR =====
+    const wf = document.getElementById('waveform');
+    if (wf) {
+        const heights = [15, 30, 55, 80, 100, 80, 55, 30, 15, 25, 45, 70, 95, 70, 45, 25, 15, 35, 60, 90, 60, 35, 20, 40, 70, 100, 70, 40, 20, 30, 50, 85, 50, 30, 20, 45, 65, 95, 65, 45, 20, 30, 55, 80, 55, 30, 15, 25, 50, 75, 50, 25];
+        heights.forEach((h, i) => {
+            const bar = document.createElement('div');
+            bar.className = 'wave-bar';
+            bar.style.height = h + 'px';
+            bar.style.animationDelay = `${(i * 0.04) % 0.8}s`;
+            bar.style.animationDuration = `${0.4 + (i % 5) * 0.1}s`;
+            wf.appendChild(bar);
+        });
+    }
+
+    // ===== COUNTER ANIMATION =====
+    function animateCounters() {
+        document.querySelectorAll('.stat-number').forEach(el => {
+            const target = parseFloat(el.textContent.replace(/[^0-9.]/g, ''));
+            if (!target || el.dataset.animated) return;
+            el.dataset.animated = true;
+            const isInt = Number.isInteger(target);
+            let start = 0;
+            const step = target / 60;
+            const timer = setInterval(() => {
+                start += step;
+                if (start >= target) { start = target; clearInterval(timer); }
+                el.textContent = isInt ? Math.floor(start).toLocaleString('es-CO') : start.toFixed(0);
+            }, 25);
+        });
+    }
+
+    const counterObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) animateCounters();
+        });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.stat-band').forEach(el => counterObserver.observe(el));
+    </script>
+</body>
+</html>
